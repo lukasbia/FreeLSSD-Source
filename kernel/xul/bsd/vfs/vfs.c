@@ -133,7 +133,7 @@ xul_status_t xul_vfs_open_as(xul_mount_t *mount, const char *path,
     file->vnode.operations = 0;
     file->vnode.size = 0;
     file->vnode.mode = 0;
-    file->vnode.security_label = 0;
+    file->vnode.security_label = XUL_MAC_ID_UNLABELED;
     file->vnode.private_data = 0;
     status = mount->filesystem->open(mount, path, flags, &file->vnode);
     if (status != XUL_OK) {
