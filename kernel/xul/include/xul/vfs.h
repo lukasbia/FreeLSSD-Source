@@ -9,6 +9,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "xul/status.h"
+#include "xul/mac.h"
 #define XUL_VFS_MAX_FILESYSTEMS 32u
 #define XUL_VFS_MAX_MOUNTS 32u
 #define XUL_VFS_MAX_FILES 64u
@@ -59,6 +60,8 @@ struct xul_file {
     uint64_t offset;
     uint32_t flags;
     unsigned int active;
+    xul_mac_id_t mac_subject;
+    xul_mac_id_t mac_object;
 };
 
 xul_status_t xul_vfs_register(const xul_filesystem_t *filesystem);
@@ -68,6 +71,10 @@ xul_status_t xul_vfs_mount(const char *filesystem_name, const char *source,
 xul_status_t xul_vfs_unmount(xul_mount_t *mount);
 xul_status_t xul_vfs_open(xul_mount_t *mount, const char *path,
                              uint32_t flags, xul_file_t **result);
+/* object_id must be assigned by the kernel, never copied from user input. */
+xul_status_t xul_vfs_open_as(xul_mount_t *mount, const char *path,
+                                uint32_t flags, xul_mac_id_t subject_id,
+                                xul_mac_id_t object_id, xul_file_t **result);
 xul_status_t xul_vfs_read(xul_file_t *file, void *buffer, size_t length,
                              size_t *transferred);
 xul_status_t xul_vfs_write(xul_file_t *file, const void *buffer, size_t length,
