@@ -97,7 +97,7 @@ xul_status_t xul_mac_authorize(const xul_mac_request_t *request)
     }
     i = policy_count;
     unlock_policies();
-    return i == 0 || allowed ? XUL_OK : XUL_E_ACCESS;
+    return allowed ? XUL_OK : XUL_E_ACCESS;
 }
 
 size_t xul_mac_policy_count(void)
