@@ -31,6 +31,7 @@ struct xul_vnode {
     const xul_vnode_ops_t *operations;
     uint64_t size;
     uint32_t mode;
+    xul_mac_id_t security_label;
     void *private_data;
 };
 
@@ -75,7 +76,7 @@ xul_status_t xul_vfs_open(xul_mount_t *mount, const char *path,
 /* object_id must be assigned by the kernel, never copied from user input. */
 xul_status_t xul_vfs_open_as(xul_mount_t *mount, const char *path,
                                 uint32_t flags, xul_mac_id_t subject_id,
-                                xul_mac_id_t object_id, xul_file_t **result);
+                                xul_file_t **result);
 xul_status_t xul_vfs_read(xul_file_t *file, void *buffer, size_t length,
                              size_t *transferred);
 xul_status_t xul_vfs_write(xul_file_t *file, const void *buffer, size_t length,
