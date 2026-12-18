@@ -37,7 +37,7 @@ FreeLSSD
               +-- Networking protocols and sockets
               +-- VFS and filesystem implementations
               +-- POSIX syscall and process-facing kernel support
-              +-- NKE network extension hooks
+              +-- NKE network extension hooks\n              +-- Mandatory Access Control (MAC) policy enforcement
   +-- Hardware
 ```
 
@@ -69,7 +69,7 @@ This is the logical ownership model. It does not claim that upstream code is alr
 9. Upstream source is source material, not proof of integration. Every port must have a dependency inventory, build result and runtime test.
 10. Preserve upstream copyright and license notices. Review per-file licensing before linking or distributing Mach-, Linux- or FreeBSD-derived code.
 
-## Initial Mach IPC transport\n\nXUL currently provides a bounded, nonblocking message-port transport in `core/ipc.c`. Ports have one receiving owner, fixed-capacity message queues and generation-tagged handles. Senders enqueue copied messages; only the owner can receive or destroy a port. The core boot lifecycle initializes and shuts down this service. This is an XUL-owned bootstrap primitive, not a claim that the imported Mach IPC subsystem has been compiled or that the full Mach port-rights, notification, memory-descriptor and blocking-wait semantics exist.\n\n## Required integration contracts
+## Initial Mach IPC transport\n\nXUL currently provides a bounded, nonblocking message-port transport in `core/ipc.c`. Ports have one receiving owner, fixed-capacity message queues and generation-tagged handles. Senders enqueue copied messages; only the owner can receive or destroy a port. The core boot lifecycle initializes and shuts down this service. This is an XUL-owned bootstrap primitive, not a claim that the imported Mach IPC subsystem has been compiled or that the full Mach port-rights, notification, memory-descriptor and blocking-wait semantics exist.\n\n## Mandatory Access Control\n\nThe XUL-owned MAC dispatcher lives in `bsd/secure/`. Policies are conjunctive: any denial rejects the operation, and at least one explicit allow is required for non-kernel subjects. No installed policy means user-subject access is denied; kernel-internal VFS operations use a separate trusted entry point. Policy callbacks are nonblocking and run under the registry spinlock. Callers must supply subject and object identifiers derived from kernel-owned process and vnode state, never directly from userspace. The current integration covers VFS open/read/write; process credential lifecycle, object-label persistence, syscall mediation, network/device hooks, policy loading and administration remain to be integrated.\n\n## Required integration contracts
 
 - Boot and platform: boot protocol, CPU mode, firmware tables, memory map, early console and CPU topology.
 - Mach: machine-dependent startup, pmap/VM, scheduler, IPC, locks, atomics and timers.
@@ -78,7 +78,7 @@ This is the logical ownership model. It does not claim that upstream code is alr
 - BSD networking: packet buffers, interfaces, protocol lifecycle, sockets, routing and synchronization.
 - BSD VFS: vnode, mount, file handles, buffers, page-cache and block-device contracts.
 - POSIX: process/thread model, syscall ABI, user-memory validation, file descriptors, signals and conformance.
-- NKE: ABI versioning, registration, hook ordering, reference/lifetime tracking and safe unload.
+- NKE: ABI versioning, registration, hook ordering, reference/lifetime tracking and safe unload.\n- MAC: kernel-owned subject/object labels, deny-overrides policy composition, explicit authorization on VFS open/read/write, and fail-closed behavior for user subjects until a policy grants access.
 
 ## Build order
 
