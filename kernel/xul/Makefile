@@ -11,7 +11,7 @@ CPPFLAGS += -Iinclude -Iio
 CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Werror -pedantic
 FREESTANDING_CFLAGS = -std=c11 -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie
 X86_64_CFLAGS = $(FREESTANDING_CFLAGS) -m64 -mno-red-zone -mno-mmx -mno-sse -mno-sse2 -mno-80387 -mcmodel=kernel
-ARM64_CFLAGS = $(FREESTANDING_CFLAGS) -mgeneral-regs-only
+ARM64_CFLAGS = $(FREESTANDING_CFLAGS) -mgeneral-regs-only -mno-outline-atomics
 
 XUL_COMMON_SOURCES = \
 	core/subsystem.c core/device.c core/platform.c core/kernel.c core/memory.c core/ipc.c core/runtime.c core/entry.c core/exception.c core/pci.c \
