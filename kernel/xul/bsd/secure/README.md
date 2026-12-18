@@ -25,7 +25,7 @@ The MAC subsystem is an XUL-owned security boundary for BSD-facing kernel servic
 
 ## Kernel policy API
 
-Kernel code initializes the rule policy with `xul_mac_rules_initialize()`; the kernel core subsystem does this automatically. It installs rules with `xul_mac_rule_add()` and removes them with `xul_mac_rule_remove()`. Rules can match exact subject/object IDs or use `XUL_MAC_ID_ANY`. Rights include read, write, execute, create, delete and administration.
+Kernel code initializes the rule policy with `xul_mac_rules_initialize()`; the kernel core subsystem does this automatically. It installs rules with `xul_mac_rule_add()` and removes them with `xul_mac_rule_remove()`. Rules can match exact subject/object IDs or use `XUL_MAC_ID_ANY`. Rights include read, write, execute, create, delete and administration. VFS open requests can independently request read, write and execute authorization.
 
 Example kernel rule:
 
