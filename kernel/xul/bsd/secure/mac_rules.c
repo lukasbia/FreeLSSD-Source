@@ -71,6 +71,7 @@ void xul_mac_rules_shutdown(void)
 xul_status_t xul_mac_rule_add(const xul_mac_rule_t *rule)
 {
     size_t i;
+    if (!initialized) return XUL_E_STATE;
     if (rule == 0 || rule->rights == 0 ||
         (rule->rights & ~XUL_MAC_ALL_RIGHTS) != 0 ||
         (rule->decision != XUL_MAC_ALLOW && rule->decision != XUL_MAC_DENY))
@@ -96,6 +97,7 @@ xul_status_t xul_mac_rule_add(const xul_mac_rule_t *rule)
 xul_status_t xul_mac_rule_remove(const xul_mac_rule_t *rule)
 {
     size_t i;
+    if (!initialized) return XUL_E_STATE;
     if (rule == 0) return XUL_E_INVALID;
     lock_rules();
     for (i = 0; i < rule_count; ++i) {
