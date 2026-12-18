@@ -11,8 +11,11 @@
 
 #define XUL_MAC_MAX_POLICIES 32u
 #define XUL_MAC_MAX_RULES 128u
+/* Rule selector only; never a valid subject identity. */
 #define XUL_MAC_ID_ANY (UINT64_MAX - 1u)
+/* Unresolved object label and invalid process-subject sentinel. */
 #define XUL_MAC_ID_UNLABELED (UINT64_MAX - 2u)
+/* Reserved for trusted kernel-internal authorization bypass. */
 #define XUL_MAC_SUBJECT_KERNEL UINT64_MAX
 #define XUL_MAC_SUBJECT_ROOT 0u
 
