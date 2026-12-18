@@ -26,6 +26,7 @@ int main(void)
     const xul_mac_policy_t deny = {"deny-all", deny_all, 0};
     xul_mount_t *mount;
     xul_file_t *file;
+    xul_file_t *foreign_file;
     size_t done;
     char buffer[4];
     xul_posix_process_t process;
@@ -39,6 +40,9 @@ int main(void)
     assert(xul_mac_register(&ro) == XUL_OK);
     assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_WRITE, 7, 11, &file) == XUL_E_ACCESS);
     assert(xul_posix_fd_open(&process, mount, "/data", XUL_VFS_OPEN_WRITE, 11, &descriptor) == XUL_E_ACCESS);
+    assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_READ, 8, 11, &foreign_file) == XUL_OK);
+    assert(xul_posix_fd_install(&process, foreign_file, &descriptor) == XUL_E_ACCESS);
+    assert(xul_vfs_close(foreign_file) == XUL_OK);
     assert(xul_posix_fd_open(&process, mount, "/data", XUL_VFS_OPEN_READ, 11, &descriptor) == XUL_OK);
     assert(descriptor == 0);
     file = process.files[descriptor];
