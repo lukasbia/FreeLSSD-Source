@@ -17,6 +17,9 @@ int main(void)
     request.requested = XUL_MAC_WRITE;
     assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
     assert(xul_mac_rule_count() == 2);
+    assert(xul_mac_rule_remove(&deny_rule) == XUL_OK);
+    assert(xul_mac_rule_remove(&read_rule) == XUL_OK);
+    assert(xul_mac_rule_count() == 0);
     xul_mac_rules_shutdown();
     assert(xul_mac_policy_count() == 0);
     assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
