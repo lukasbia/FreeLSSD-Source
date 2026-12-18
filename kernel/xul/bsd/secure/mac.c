@@ -95,7 +95,6 @@ xul_status_t xul_mac_authorize(const xul_mac_request_t *request)
             return XUL_E_STATE;
         }
     }
-    i = policy_count;
     unlock_policies();
     return allowed ? XUL_OK : XUL_E_ACCESS;
 }
