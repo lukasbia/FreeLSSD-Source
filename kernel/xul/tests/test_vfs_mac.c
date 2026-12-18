@@ -32,6 +32,7 @@ int main(void)
     xul_vfs_test_reset();
     assert(xul_vfs_register(&filesystem) == XUL_OK);
     assert(xul_vfs_mount("testmac", "mem0", 0, &mount) == XUL_OK);
+    assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_READ, 7, 11, &file) == XUL_E_ACCESS);
     assert(xul_mac_register(&ro) == XUL_OK);
     assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_WRITE, 7, 11, &file) == XUL_E_ACCESS);
     assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_READ, 7, 11, &file) == XUL_OK);
