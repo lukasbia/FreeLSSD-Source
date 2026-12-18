@@ -45,7 +45,7 @@ static xul_mac_decision_t check_rules(const xul_mac_request_t *request, void *co
     }
     unlock_rules();
     return (allowed & request->requested) == request->requested ?
-        XUL_MAC_ALLOW : XUL_MAC_ABSTAIN;
+        XUL_MAC_ALLOW : XUL_MAC_DENY;
 }
 static const xul_mac_policy_t label_policy = {
     "xul-label-rules", check_rules, 0
