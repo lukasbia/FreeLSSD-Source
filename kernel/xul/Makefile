@@ -71,8 +71,8 @@ $(BUILD_DIR)/test_nke: bsd/nke/nke.c tests/test_nke.c include/xul/nke.h include/
 $(BUILD_DIR)/test_mac: bsd/secure/mac.c tests/test_mac.c include/xul/mac.h include/xul/status.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING bsd/secure/mac.c tests/test_mac.c -o $@
 
-$(BUILD_DIR)/test_vfs_mac: bsd/vfs/vfs.c bsd/secure/mac.c tests/test_vfs_mac.c include/xul/vfs.h include/xul/mac.h include/xul/status.h | $(BUILD_DIR)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING bsd/vfs/vfs.c bsd/secure/mac.c tests/test_vfs_mac.c -o $@
+$(BUILD_DIR)/test_vfs_mac: bsd/vfs/vfs.c bsd/secure/mac.c bsd/posix/fd.c tests/test_vfs_mac.c include/xul/vfs.h include/xul/mac.h include/xul/posix.h include/xul/status.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING bsd/vfs/vfs.c bsd/secure/mac.c bsd/posix/fd.c tests/test_vfs_mac.c -o $@
 
 $(BUILD_DIR)/test_platform: core/platform.c tests/test_platform.c include/xul/platform.h include/xul/boot.h include/xul/status.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) core/platform.c tests/test_platform.c -o $@
