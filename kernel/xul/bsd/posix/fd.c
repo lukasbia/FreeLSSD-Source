@@ -25,6 +25,11 @@ void xul_posix_process_init_as(xul_posix_process_t *process,
     size_t i;
     if (process == 0) return;
     for (i = 0; i < XUL_POSIX_FD_MAX; ++i) process->files[i] = 0;
+    /* Kernel authority is never a process credential. */
+    if (subject_id == XUL_MAC_SUBJECT_KERNEL ||
+        subject_id == XUL_MAC_ID_ANY ||
+        subject_id == XUL_MAC_ID_UNLABELED)
+        subject_id = XUL_MAC_ID_UNLABELED;
     process->security_subject = subject_id;
 }
 
