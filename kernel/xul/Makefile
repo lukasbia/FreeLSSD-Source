@@ -173,6 +173,7 @@ source-audit:
 	@test -f include/xul/limine.h
 	@test -f include/xul/ipc.h
 	@test -f include/xul/mac.h
+	@test -f bsd/secure/README.md
 	@test -f bsd/secure/mac.c
 	@test -f bsd/secure/mac_rules.c
 	@test -f tests/test_mac_rules.c
