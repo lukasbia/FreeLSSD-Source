@@ -62,7 +62,6 @@ struct xul_file {
     uint32_t flags;
     unsigned int active;
     xul_mac_id_t mac_subject;
-    xul_mac_id_t mac_object;
 };
 
 xul_status_t xul_vfs_register(const xul_filesystem_t *filesystem);
