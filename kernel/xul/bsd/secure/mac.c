@@ -78,6 +78,10 @@ xul_status_t xul_mac_authorize(const xul_mac_request_t *request)
     if (request == 0 || request->requested == 0 ||
         (request->requested & ~XUL_MAC_ALL_RIGHTS) != 0)
         return XUL_E_INVALID;
+    /* Wildcard and unlabeled IDs are not valid process identities. */
+    if (request->subject == XUL_MAC_ID_ANY ||
+        request->subject == XUL_MAC_ID_UNLABELED)
+        return XUL_E_ACCESS;
     if (request->subject == XUL_MAC_SUBJECT_KERNEL)
         return XUL_OK;
     lock_policies();
