@@ -21,6 +21,11 @@ int main(void)
     assert(xul_mac_register(&read_policy) == XUL_OK);
     assert(xul_mac_register(&read_policy) == XUL_E_DUPLICATE);
     assert(xul_mac_authorize(&request) == XUL_OK);
+    request.subject = XUL_MAC_ID_ANY;
+    assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
+    request.subject = XUL_MAC_ID_UNLABELED;
+    assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
+    request.subject = 42;
     request.requested = XUL_MAC_EXECUTE;
     assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
     assert(xul_mac_register(&write_policy) == XUL_OK);
