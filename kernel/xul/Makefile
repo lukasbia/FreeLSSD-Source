@@ -53,14 +53,14 @@ $(BUILD_DIR)/test_net: bsd/net/net.c bsd/nke/nke.c tests/test_net.c include/xul/
 $(BUILD_DIR)/test_linux_net: bsd/net/net.c bsd/nke/nke.c compat/linux/net.c tests/test_linux_net.c include/xul/linux_net.h include/xul/net.h include/xul/nke.h include/xul/status.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING bsd/net/net.c bsd/nke/nke.c compat/linux/net.c tests/test_linux_net.c -o $@
 
-$(BUILD_DIR)/test_vfs: bsd/vfs/vfs.c tests/test_vfs.c include/xul/vfs.h include/xul/status.h | $(BUILD_DIR)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING bsd/vfs/vfs.c tests/test_vfs.c -o $@
+$(BUILD_DIR)/test_vfs: bsd/vfs/vfs.c bsd/secure/mac.c tests/test_vfs.c include/xul/vfs.h include/xul/mac.h include/xul/status.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING bsd/vfs/vfs.c bsd/secure/mac.c tests/test_vfs.c -o $@
 
 $(BUILD_DIR)/test_posix: bsd/posix/syscall.c tests/test_posix.c include/xul/posix.h include/xul/status.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING bsd/posix/syscall.c tests/test_posix.c -o $@
 
-$(BUILD_DIR)/test_posix_vfs: bsd/vfs/vfs.c bsd/posix/fd.c tests/test_posix_vfs.c include/xul/vfs.h include/xul/posix.h include/xul/status.h | $(BUILD_DIR)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING bsd/vfs/vfs.c bsd/posix/fd.c tests/test_posix_vfs.c -o $@
+$(BUILD_DIR)/test_posix_vfs: bsd/vfs/vfs.c bsd/secure/mac.c bsd/posix/fd.c tests/test_posix_vfs.c include/xul/vfs.h include/xul/mac.h include/xul/posix.h include/xul/status.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING bsd/vfs/vfs.c bsd/secure/mac.c bsd/posix/fd.c tests/test_posix_vfs.c -o $@
 
 $(BUILD_DIR)/test_ipc: core/ipc.c tests/test_ipc.c include/xul/ipc.h include/xul/status.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) core/ipc.c tests/test_ipc.c -o $@
