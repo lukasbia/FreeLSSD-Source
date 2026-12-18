@@ -23,7 +23,8 @@ enum {
     XUL_E_CYCLE = -9,
     XUL_E_INIT = -10,
     XUL_E_BUSY = -11,
-    XUL_E_DROPPED = -12
+    XUL_E_DROPPED = -12,
+    XUL_E_ACCESS = -13
 };
 
 #endif
