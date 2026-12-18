@@ -35,7 +35,7 @@ void xul_posix_process_init(xul_posix_process_t *process);
 /* Called by kernel process creation with a kernel-assigned subject label. */
 void xul_posix_process_init_as(xul_posix_process_t *process,
                                   xul_mac_id_t subject_id);
-/* object_id must come from kernel VFS object metadata. */
+/* The VFS resolves the object's security label from the opened vnode. */
 xul_status_t xul_posix_fd_open(xul_posix_process_t *process,
                                   xul_mount_t *mount, const char *path,
                                   uint32_t flags, int *descriptor);
