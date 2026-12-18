@@ -69,6 +69,7 @@ xul_status_t xul_vfs_unregister(const xul_filesystem_t *filesystem);
 xul_status_t xul_vfs_mount(const char *filesystem_name, const char *source,
                              void *mount_options, xul_mount_t **result);
 xul_status_t xul_vfs_unmount(xul_mount_t *mount);
+/* Trusted kernel-internal open; user-facing code must use xul_vfs_open_as. */
 xul_status_t xul_vfs_open(xul_mount_t *mount, const char *path,
                              uint32_t flags, xul_file_t **result);
 /* object_id must be assigned by the kernel, never copied from user input. */
