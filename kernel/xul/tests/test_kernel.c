@@ -11,6 +11,7 @@
 #include "xul/subsystem.h"
 #include "xul/memory.h"
 #include "xul/ipc.h"
+#include "xul/mac.h"
 
 static int sequence[8], sequence_count;
 static const xul_memory_region_t boot_memory[] = {
@@ -85,9 +86,11 @@ int main(void)
     context = xul_kernel_context();
     assert(context->pci_devices == 2);
     assert(context->boot_info.magic == XUL_BOOT_INFO_MAGIC);
+    assert(xul_mac_policy_count() == 1);
     assert(xul_port_create(1, &boot_port) == XUL_OK);
     assert(xul_port_destroy(1, boot_port) == XUL_OK);
     xul_kernel_shutdown();
+    assert(xul_mac_policy_count() == 0);
     assert(xul_port_create(1, &boot_port) == XUL_E_STATE);
     assert(sequence_count == 4 && sequence[3] == 4);
 
