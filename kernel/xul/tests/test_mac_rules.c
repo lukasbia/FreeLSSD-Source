@@ -1,12 +1,17 @@
 #include <assert.h>
 #include "xul/mac.h"
 
+static xul_mac_decision_t allow_all(const xul_mac_request_t *r, void *ctx)
+{ (void)r; (void)ctx; return XUL_MAC_ALLOW; }
+
 int main(void)
 {
     const xul_mac_rule_t read_rule = {100, 200, XUL_MAC_READ, XUL_MAC_ALLOW};
     const xul_mac_rule_t deny_rule = {XUL_MAC_ID_ANY, 200, XUL_MAC_WRITE, XUL_MAC_DENY};
+    const xul_mac_policy_t permissive = {"permissive-test", allow_all, 0};
     xul_mac_request_t request = {100, 200, XUL_MAC_READ, 0, 0};
     assert(xul_mac_rules_initialize() == XUL_OK);
+    assert(xul_mac_register(&permissive) == XUL_OK);
     assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
     assert(xul_mac_rule_add(&read_rule) == XUL_OK);
     assert(xul_mac_rule_add(&read_rule) == XUL_E_DUPLICATE);
@@ -20,6 +25,7 @@ int main(void)
     assert(xul_mac_rule_remove(&deny_rule) == XUL_OK);
     assert(xul_mac_rule_remove(&read_rule) == XUL_OK);
     assert(xul_mac_rule_count() == 0);
+    assert(xul_mac_unregister(&permissive) == XUL_OK);
     xul_mac_rules_shutdown();
     assert(xul_mac_policy_count() == 0);
     assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
