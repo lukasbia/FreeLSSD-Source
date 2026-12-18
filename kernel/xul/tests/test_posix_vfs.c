@@ -41,6 +41,8 @@ static xul_status_t node_write(xul_vnode_t *n, uint64_t off, const void *buf,
 static xul_status_t node_close(xul_vnode_t *n)
 { (void)n; return XUL_OK; }
 static const xul_vnode_ops_t node_ops = {node_read, node_write, node_close};
+static xul_mac_decision_t allow_all(const xul_mac_request_t *r, void *ctx)
+{ (void)r; (void)ctx; return XUL_MAC_ALLOW; }
 static xul_status_t fs_open(xul_mount_t *m, const char *p, uint32_t f, xul_vnode_t *n)
 {
     (void)m; (void)f;
@@ -50,6 +52,7 @@ static xul_status_t fs_open(xul_mount_t *m, const char *p, uint32_t f, xul_vnode
 int main(void)
 {
     const xul_filesystem_t fs = {"posix-test", fs_mount, fs_unmount, fs_open};
+    const xul_mac_policy_t policy = {"posix-test-allow", allow_all, 0};
     xul_mount_t *mount = 0;
     xul_file_t *file = 0;
     xul_posix_process_t process;
@@ -57,23 +60,26 @@ int main(void)
     size_t done = 0;
     char out[8] = {0};
     xul_vfs_test_reset();
+    xul_mac_test_reset();
+    assert(xul_mac_register(&policy) == XUL_OK);
     xul_posix_process_init(&process);
     content_length = 0;
     assert(xul_vfs_register(&fs) == XUL_OK);
     assert(xul_vfs_mount("posix-test", "ram", 0, &mount) == XUL_OK);
-    assert(xul_vfs_open(mount, "/data", XUL_VFS_OPEN_READ | XUL_VFS_OPEN_WRITE, &file) == XUL_OK);
+    assert(xul_posix_fd_open(&process, mount, "/data", XUL_VFS_OPEN_READ | XUL_VFS_OPEN_WRITE, 1, &fd) == XUL_OK);
+    file = process.files[fd];
     assert(xul_posix_fd_install(&process, file, &fd) == XUL_OK && fd == 0);
     assert(xul_posix_fd_install(&process, file, &fd) == XUL_E_DUPLICATE);
     assert(xul_posix_fd_write(&process, fd, "abc", 3, &done) == XUL_OK && done == 3);
     assert(xul_posix_fd_close(&process, fd) == XUL_OK);
     assert(xul_posix_fd_read(&process, fd, out, 3, &done) == XUL_E_NOT_FOUND);
-    assert(xul_vfs_open(mount, "/data", XUL_VFS_OPEN_READ, &file) == XUL_OK);
-    assert(xul_posix_fd_install(&process, file, &fd) == XUL_OK && fd == 0);
+    assert(xul_posix_fd_open(&process, mount, "/data", XUL_VFS_OPEN_READ, 1, &fd) == XUL_OK && fd == 0);
     assert(xul_posix_fd_read(&process, fd, out, 3, &done) == XUL_OK && done == 3);
     assert(memcmp(out, "abc", 3) == 0);
     assert(xul_posix_process_destroy(&process) == XUL_OK);
     assert(xul_vfs_unmount(mount) == XUL_OK);
     assert(xul_vfs_unregister(&fs) == XUL_OK);
+    assert(xul_mac_unregister(&policy) == XUL_OK);
     xul_vfs_test_reset();
     puts("XUL POSIX descriptor/VFS integration tests: PASS");
     return 0;
