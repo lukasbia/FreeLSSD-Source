@@ -119,8 +119,8 @@ xul_status_t xul_vfs_open_as(xul_mount_t *mount, const char *path,
     xul_status_t status;
     if (mount == 0 || !mount->active || mount->filesystem == 0 ||
         path == 0 || path[0] == '\0' || result == 0 ||
-        (flags & (XUL_VFS_OPEN_READ | XUL_VFS_OPEN_WRITE)) == 0 ||
-        (flags & ~(XUL_VFS_OPEN_READ | XUL_VFS_OPEN_WRITE)) != 0)
+        (flags & (XUL_VFS_OPEN_READ | XUL_VFS_OPEN_WRITE | XUL_VFS_OPEN_EXECUTE)) == 0 ||
+        (flags & ~(XUL_VFS_OPEN_READ | XUL_VFS_OPEN_WRITE | XUL_VFS_OPEN_EXECUTE)) != 0)
         return XUL_E_INVALID;
     *result = 0;
     for (i = 0; i < XUL_VFS_MAX_FILES; ++i)
@@ -154,7 +154,8 @@ xul_status_t xul_vfs_open_as(xul_mount_t *mount, const char *path,
         request.subject = subject_id;
         request.object = file->vnode.security_label;
         request.requested = ((flags & XUL_VFS_OPEN_READ) ? XUL_MAC_READ : 0) |
-                            ((flags & XUL_VFS_OPEN_WRITE) ? XUL_MAC_WRITE : 0);
+                            ((flags & XUL_VFS_OPEN_WRITE) ? XUL_MAC_WRITE : 0) |
+                            ((flags & XUL_VFS_OPEN_EXECUTE) ? XUL_MAC_EXECUTE : 0);
         request.object_type = 0;
         request.flags = 0;
         status = xul_mac_authorize(&request);
