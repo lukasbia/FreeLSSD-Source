@@ -12,6 +12,9 @@ int main(void)
     xul_mac_request_t request = {100, 200, XUL_MAC_READ, 0, 0};
     assert(xul_mac_rules_initialize() == XUL_OK);
     assert(xul_mac_register(&permissive) == XUL_OK);
+    request.object = XUL_MAC_ID_UNLABELED;
+    assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
+    request.object = 200;
     assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
     assert(xul_mac_rule_add(&read_rule) == XUL_OK);
     assert(xul_mac_rule_add(&read_rule) == XUL_E_DUPLICATE);
