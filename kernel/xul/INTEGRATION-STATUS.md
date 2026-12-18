@@ -5,7 +5,7 @@ Copyright (c) 2026 L,Studio. All rights reserved.
 
 # XUL Integration Status
 
-Last updated: 2026-11-27
+Last updated: 2026-12-18
 
 This status distinguishes imported source, XUL-owned tested code and upstream integration. An imported source directory is not proof that the code has been adapted, linked or executed.
 
@@ -34,13 +34,14 @@ A physical device may be owned by one Mach-native or Linux driver at a time. Lin
 | Linux driver bridge | Narrow Linux-style PCI registration adapter plus a Linux `net_device`-style bridge that forwards TX to `ndo_start_xmit` and RX into BSD networking | No general Linux kernel API environment; no upstream Linux driver has been built or run |
 | BSD networking | Network-interface and protocol dispatch; Linux netdev ingress/egress bridge; NKE hooks run on both packet directions and can rewrite or drop packets | FreeBSD mbuf, sockets, routing and protocol stack are not adapted or linked |
 | BSD VFS | Mount/open/read/write/close and vnode contracts | FreeBSD VFS/vnode/filesystem sources are not adapted or linked |
-| POSIX | Syscall dispatch and per-process file-descriptor table connected to VFS | No complete process model, user-memory boundary, signal model or ABI |
+| POSIX | Syscall dispatch and per-process file-descriptor table connected to VFS; process security subjects mediate descriptor open/read/write | No complete process model, user-memory boundary, signal model or ABI |
+| MAC security | Kernel-booted label-rule policy, deny-overrides/default-deny decisions, vnode-derived object labels, subject-aware POSIX descriptors and VFS read/write/execute checks | Persistent labels, signed boot policy provisioning, full syscall/device/network mediation and audit trail remain open |
 | NKE | Priority-ordered packet hooks are now invoked on BSD network ingress and egress; accepted hook edits are propagated and drops return `XUL_E_DROPPED` | No loadable module ABI, hook lifetime protection, concurrent registration synchronization or safe unload |
 | x86_64 / AArch64 | Limine protocol requests and entry adapter; x86_64 256-entry IDT, remapped 8259 PIC, 100 Hz PIT IRQ0 dispatch/EOI and interrupt-driven HLT idle loop; AArch64 VBAR vectors and WFE idle hook | x86_64 timer path is covered by the QEMU smoke test but CI result is pending; AArch64 runtime boot and architected timer/GIC routing remain unverified; no full VM bootstrap or SMP |
 
 ## CI coverage
 
-The XUL GitHub Actions workflow runs source-layout audits and host-side tests, compiles and links XUL-owned freestanding ELF images for x86_64 and AArch64, packages Limine bootable ISOs for both targets, and runs an x86_64 QEMU early-bootstrap smoke test. That smoke test requires the serial log to show the physical allocator, PCI enumeration, and a delivered PIT timer interrupt. Host tests include the bootstrap physical-page allocator, bounded Mach-style IPC ports and its boot lifecycle, Linux netdev-to-BSD networking and NKE packet filtering. The current IPC changes are committed on `main`; their CI run is still in progress and must pass before this milestone is verified.
+The XUL GitHub Actions workflow runs source-layout audits and host-side tests, compiles and links XUL-owned freestanding ELF images for x86_64 and AArch64, packages Limine bootable ISOs for both targets, and runs an x86_64 QEMU early-bootstrap smoke test. That smoke test requires the serial log to show the physical allocator, PCI enumeration, and a delivered PIT timer interrupt. Host tests include the bootstrap physical-page allocator, bounded Mach-style IPC ports and its boot lifecycle, Linux netdev-to-BSD networking and NKE packet filtering, and MAC policy/VFS/POSIX descriptor enforcement. The current IPC changes are committed on `main`; their CI run is still in progress and must pass before this milestone is verified.
 
 CI does not:
 - boot-test the AArch64 ISO;
@@ -61,7 +62,8 @@ The x86_64 QEMU smoke test proves only early boot through the timer interrupt an
 6. Port and run a real upstream Linux network driver through the new netdev bridge, then adapt FreeBSD mbuf, sockets, routing and protocol code.
 7. Adapt FreeBSD VFS/vnode/buffer/page-cache contracts and integrate an initial filesystem.
 8. Complete process creation, user-memory validation, POSIX syscall ABI, file descriptors and signals.
-9. Implement NKE ABI versioning, lifetime tracking, synchronization and safe unload.
-10. Add QEMU boot, device, networking, filesystem and ABI tests for x86_64 and AArch64, followed by physical hardware validation.
+9. Complete MAC persistent vnode labels, signed boot policy loading, credential lifecycle integration, syscall-wide mediation, device/network hooks and security auditing.
+10. Implement NKE ABI versioning, lifetime tracking, synchronization and safe unload.
+11. Add QEMU boot, device, networking, filesystem and ABI tests for x86_64 and AArch64, followed by physical hardware validation.
 
 XUL remains integration-in-progress. It must not be described as complete or bootable until these milestones are implemented and verified.
