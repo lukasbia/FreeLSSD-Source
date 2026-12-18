@@ -30,6 +30,7 @@ static xul_mac_decision_t check_rules(const xul_mac_request_t *request, void *co
     size_t i;
     xul_mac_rights_t allowed = 0;
     (void)context;
+    if (request->object == XUL_MAC_ID_UNLABELED) return XUL_MAC_DENY;
     lock_rules();
     for (i = 0; i < rule_count; ++i) {
         const xul_mac_rule_t *rule = &rules[i];
