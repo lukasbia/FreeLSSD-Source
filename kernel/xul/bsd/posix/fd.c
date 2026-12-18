@@ -6,11 +6,34 @@
 
 #include "xul/posix.h"
 
-void xul_posix_process_init(xul_posix_process_t *process)
+void xul_posix_process_init_as(xul_posix_process_t *process,
+                                  xul_mac_id_t subject_id)
 {
     size_t i;
     if (process == 0) return;
     for (i = 0; i < XUL_POSIX_FD_MAX; ++i) process->files[i] = 0;
+    process->security_subject = subject_id;
+}
+
+void xul_posix_process_init(xul_posix_process_t *process)
+{
+    xul_posix_process_init_as(process, XUL_MAC_SUBJECT_ROOT);
+}
+
+xul_status_t xul_posix_fd_open(xul_posix_process_t *process,
+                                  xul_mount_t *mount, const char *path,
+                                  uint32_t flags, xul_mac_id_t object_id,
+                                  int *descriptor)
+{
+    xul_file_t *file = 0;
+    xul_status_t status;
+    if (process == 0 || descriptor == 0) return XUL_E_INVALID;
+    status = xul_vfs_open_as(mount, path, flags, process->security_subject,
+                             object_id, &file);
+    if (status != XUL_OK) return status;
+    status = xul_posix_fd_install(process, file, descriptor);
+    if (status != XUL_OK) (void)xul_vfs_close(file);
+    return status;
 }
 
 xul_status_t xul_posix_fd_install(xul_posix_process_t *process,
