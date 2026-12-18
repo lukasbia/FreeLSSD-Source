@@ -12,7 +12,7 @@ static xul_status_t posix_mac_check(const xul_posix_process_t *process,
 {
     xul_mac_request_t request;
     request.subject = process->security_subject;
-    request.object = file->mac_object;
+    request.object = file->vnode.security_label;
     request.requested = rights;
     request.object_type = 0;
     request.flags = 0;
