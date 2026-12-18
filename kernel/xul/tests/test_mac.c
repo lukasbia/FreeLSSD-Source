@@ -17,7 +17,7 @@ int main(void)
     const xul_mac_policy_t write_policy = {"deny-write", deny_write, 0};
     xul_mac_request_t request = {42, 7, XUL_MAC_READ, 1, 0};
     xul_mac_test_reset();
-    assert(xul_mac_authorize(&request) == XUL_OK);
+    assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
     assert(xul_mac_register(&read_policy) == XUL_OK);
     assert(xul_mac_register(&read_policy) == XUL_E_DUPLICATE);
     assert(xul_mac_authorize(&request) == XUL_OK);
