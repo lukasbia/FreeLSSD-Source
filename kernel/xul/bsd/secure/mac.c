@@ -2,10 +2,9 @@
  * This file has been modified by L,Studio.
  * Copyright (c) 2026 L,Studio. All rights reserved.
  *
- * XUL MAC policy dispatcher. Policies are conjunctive: any denial wins;
- * once at least one policy is loaded, at least one policy must explicitly
- * allow each request. This prevents an unconfigured policy from becoming
- * an implicit permission grant.
+ * XUL MAC policy dispatcher. Any denial wins and at least one policy must
+ * explicitly allow a request. The built-in label policy also denies every
+ * unmatched request, so optional policies can only further restrict access.
  */
 #include <stdatomic.h>
 #include "xul/mac.h"
