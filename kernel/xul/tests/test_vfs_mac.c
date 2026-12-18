@@ -1,5 +1,5 @@
 #include <assert.h>
-#include "xul/vfs.h"
+#include "xul/posix.h"
 
 static const xul_vnode_ops_t vnode_ops;
 static xul_status_t fs_mount(xul_mount_t *m, const char *s, void *o)
@@ -28,17 +28,23 @@ int main(void)
     xul_file_t *file;
     size_t done;
     char buffer[4];
+    xul_posix_process_t process;
+    int descriptor = -1;
     xul_mac_test_reset();
     xul_vfs_test_reset();
+    xul_posix_process_init_as(&process, 7);
     assert(xul_vfs_register(&filesystem) == XUL_OK);
     assert(xul_vfs_mount("testmac", "mem0", 0, &mount) == XUL_OK);
     assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_READ, 7, 11, &file) == XUL_E_ACCESS);
     assert(xul_mac_register(&ro) == XUL_OK);
     assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_WRITE, 7, 11, &file) == XUL_E_ACCESS);
-    assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_READ, 7, 11, &file) == XUL_OK);
+    assert(xul_posix_fd_open(&process, mount, "/data", XUL_VFS_OPEN_WRITE, 11, &descriptor) == XUL_E_ACCESS);
+    assert(xul_posix_fd_open(&process, mount, "/data", XUL_VFS_OPEN_READ, 11, &descriptor) == XUL_OK);
+    assert(descriptor == 0);
+    file = process.files[descriptor];
     assert(xul_mac_register(&deny) == XUL_OK);
     assert(xul_vfs_read(file, buffer, sizeof(buffer), &done) == XUL_E_ACCESS);
-    assert(xul_vfs_close(file) == XUL_OK);
+    assert(xul_posix_fd_close(&process, descriptor) == XUL_OK);
     assert(xul_vfs_unmount(mount) == XUL_OK);
     assert(xul_vfs_unregister(&filesystem) == XUL_OK);
     return 0;
