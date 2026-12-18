@@ -38,8 +38,7 @@ void xul_posix_process_init_as(xul_posix_process_t *process,
 /* object_id must come from kernel VFS object metadata. */
 xul_status_t xul_posix_fd_open(xul_posix_process_t *process,
                                   xul_mount_t *mount, const char *path,
-                                  uint32_t flags, xul_mac_id_t object_id,
-                                  int *descriptor);
+                                  uint32_t flags, int *descriptor);
 xul_status_t xul_posix_process_destroy(xul_posix_process_t *process);
 xul_status_t xul_posix_fd_install(xul_posix_process_t *process,
                                      xul_file_t *file, int *descriptor);
