@@ -10,7 +10,7 @@ int main(void)
     const xul_mac_rule_t deny_rule = {XUL_MAC_ID_ANY, 200, XUL_MAC_WRITE, XUL_MAC_DENY};
     const xul_mac_policy_t permissive = {"permissive-test", allow_all, 0};
     xul_mac_request_t request = {100, 200, XUL_MAC_READ, 0, 0};
-    assert(xul_mac_rules_initialize() == XUL_OK);
+    assert(xul_mac_rules_initialize() == XUL_OK);\n    assert(xul_mac_rules_initialize() == XUL_E_STATE);
     assert(xul_mac_register(&permissive) == XUL_OK);
     request.object = XUL_MAC_ID_UNLABELED;
     assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
