@@ -35,14 +35,13 @@ void xul_posix_process_init(xul_posix_process_t *process)
 
 xul_status_t xul_posix_fd_open(xul_posix_process_t *process,
                                   xul_mount_t *mount, const char *path,
-                                  uint32_t flags, xul_mac_id_t object_id,
-                                  int *descriptor)
+                                  uint32_t flags, int *descriptor)
 {
     xul_file_t *file = 0;
     xul_status_t status;
     if (process == 0 || descriptor == 0) return XUL_E_INVALID;
     status = xul_vfs_open_as(mount, path, flags, process->security_subject,
-                             object_id, &file);
+                             &file);
     if (status != XUL_OK) return status;
     status = xul_posix_fd_install(process, file, descriptor);
     if (status != XUL_OK) (void)xul_vfs_close(file);
