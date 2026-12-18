@@ -17,7 +17,7 @@ XUL_COMMON_SOURCES = \
 	core/subsystem.c core/device.c core/platform.c core/kernel.c core/memory.c core/ipc.c core/runtime.c core/entry.c core/exception.c core/pci.c \
 	boot/limine/entry.c boot/limine/requests.c \
 	io/stream.c compat/linux/pci.c compat/linux/net.c \
-	bsd/net/net.c bsd/vfs/vfs.c bsd/posix/syscall.c bsd/posix/fd.c bsd/nke/nke.c
+	bsd/net/net.c bsd/vfs/vfs.c bsd/posix/syscall.c bsd/posix/fd.c bsd/nke/nke.c bsd/secure/mac.c
 XUL_X86_64_SOURCES = $(XUL_COMMON_SOURCES) platform/x86_64/platform.c platform/x86_64/pci.c platform/x86_64/exception.c
 XUL_ARM64_SOURCES = $(XUL_COMMON_SOURCES) platform/arm64/platform.c platform/arm64/pci.c
 X86_64_OBJECTS = $(patsubst %.c,$(BUILD_DIR)/x86_64/%.o,$(XUL_X86_64_SOURCES))
@@ -68,13 +68,16 @@ $(BUILD_DIR)/test_ipc: core/ipc.c tests/test_ipc.c include/xul/ipc.h include/xul
 $(BUILD_DIR)/test_nke: bsd/nke/nke.c tests/test_nke.c include/xul/nke.h include/xul/status.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING bsd/nke/nke.c tests/test_nke.c -o $@
 
+$(BUILD_DIR)/test_mac: bsd/secure/mac.c tests/test_mac.c include/xul/mac.h include/xul/status.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING bsd/secure/mac.c tests/test_mac.c -o $@
+
 $(BUILD_DIR)/test_platform: core/platform.c tests/test_platform.c include/xul/platform.h include/xul/boot.h include/xul/status.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) core/platform.c tests/test_platform.c -o $@
 
 $(BUILD_DIR)/test_device: core/device.c tests/test_device.c include/xul/device.h include/xul/status.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING core/device.c tests/test_device.c -o $@
 
-test: $(BUILD_DIR)/test_subsystem $(BUILD_DIR)/test_stream $(BUILD_DIR)/test_device $(BUILD_DIR)/test_platform $(BUILD_DIR)/test_kernel $(BUILD_DIR)/test_memory $(BUILD_DIR)/test_pci $(BUILD_DIR)/test_linux_pci $(BUILD_DIR)/test_net $(BUILD_DIR)/test_linux_net $(BUILD_DIR)/test_vfs $(BUILD_DIR)/test_posix $(BUILD_DIR)/test_posix_vfs $(BUILD_DIR)/test_nke $(BUILD_DIR)/test_ipc
+test: $(BUILD_DIR)/test_subsystem $(BUILD_DIR)/test_stream $(BUILD_DIR)/test_device $(BUILD_DIR)/test_platform $(BUILD_DIR)/test_kernel $(BUILD_DIR)/test_memory $(BUILD_DIR)/test_pci $(BUILD_DIR)/test_linux_pci $(BUILD_DIR)/test_net $(BUILD_DIR)/test_linux_net $(BUILD_DIR)/test_vfs $(BUILD_DIR)/test_posix $(BUILD_DIR)/test_posix_vfs $(BUILD_DIR)/test_nke $(BUILD_DIR)/test_ipc $(BUILD_DIR)/test_mac
 	./$(BUILD_DIR)/test_subsystem
 	./$(BUILD_DIR)/test_stream
 	./$(BUILD_DIR)/test_device
@@ -90,6 +93,7 @@ test: $(BUILD_DIR)/test_subsystem $(BUILD_DIR)/test_stream $(BUILD_DIR)/test_dev
 	./$(BUILD_DIR)/test_posix_vfs
 	./$(BUILD_DIR)/test_nke
 	./$(BUILD_DIR)/test_ipc
+	./$(BUILD_DIR)/test_mac
 
 $(BUILD_DIR)/x86_64/%.o: %.c
 	@mkdir -p $(dir $@)
@@ -145,7 +149,7 @@ boot-images: limine-image-x86_64 limine-image-arm64
 
 source-audit:
 	@set -eu; \
-	for path in mach linux freebsd core include/xul io compat/linux bsd/net bsd/vfs bsd/posix bsd/nke platform/x86_64 platform/arm64 boot/x86_64 boot/arm64 boot/limine tests; do \
+	for path in mach linux freebsd core include/xul io compat/linux bsd/net bsd/vfs bsd/posix bsd/nke bsd/secure platform/x86_64 platform/arm64 boot/x86_64 boot/arm64 boot/limine tests; do \
 		test -d "$(CURDIR)/$$path" || { echo "missing XUL source root: $$path"; exit 1; }; \
 	done
 	@test -f xul.toml
@@ -160,6 +164,9 @@ source-audit:
 	@test -f boot/limine/requests.c
 	@test -f include/xul/limine.h
 	@test -f include/xul/ipc.h
+	@test -f include/xul/mac.h
+	@test -f bsd/secure/mac.c
+	@test -f tests/test_mac.c
 	@test -f core/ipc.c
 	@test -f tests/test_ipc.c
 	@test -f include/xul/linux_net.h
