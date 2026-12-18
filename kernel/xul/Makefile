@@ -71,13 +71,16 @@ $(BUILD_DIR)/test_nke: bsd/nke/nke.c tests/test_nke.c include/xul/nke.h include/
 $(BUILD_DIR)/test_mac: bsd/secure/mac.c tests/test_mac.c include/xul/mac.h include/xul/status.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING bsd/secure/mac.c tests/test_mac.c -o $@
 
+$(BUILD_DIR)/test_vfs_mac: bsd/vfs/vfs.c bsd/secure/mac.c tests/test_vfs_mac.c include/xul/vfs.h include/xul/mac.h include/xul/status.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING bsd/vfs/vfs.c bsd/secure/mac.c tests/test_vfs_mac.c -o $@
+
 $(BUILD_DIR)/test_platform: core/platform.c tests/test_platform.c include/xul/platform.h include/xul/boot.h include/xul/status.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) core/platform.c tests/test_platform.c -o $@
 
 $(BUILD_DIR)/test_device: core/device.c tests/test_device.c include/xul/device.h include/xul/status.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING core/device.c tests/test_device.c -o $@
 
-test: $(BUILD_DIR)/test_subsystem $(BUILD_DIR)/test_stream $(BUILD_DIR)/test_device $(BUILD_DIR)/test_platform $(BUILD_DIR)/test_kernel $(BUILD_DIR)/test_memory $(BUILD_DIR)/test_pci $(BUILD_DIR)/test_linux_pci $(BUILD_DIR)/test_net $(BUILD_DIR)/test_linux_net $(BUILD_DIR)/test_vfs $(BUILD_DIR)/test_posix $(BUILD_DIR)/test_posix_vfs $(BUILD_DIR)/test_nke $(BUILD_DIR)/test_ipc $(BUILD_DIR)/test_mac
+test: $(BUILD_DIR)/test_subsystem $(BUILD_DIR)/test_stream $(BUILD_DIR)/test_device $(BUILD_DIR)/test_platform $(BUILD_DIR)/test_kernel $(BUILD_DIR)/test_memory $(BUILD_DIR)/test_pci $(BUILD_DIR)/test_linux_pci $(BUILD_DIR)/test_net $(BUILD_DIR)/test_linux_net $(BUILD_DIR)/test_vfs $(BUILD_DIR)/test_posix $(BUILD_DIR)/test_posix_vfs $(BUILD_DIR)/test_nke $(BUILD_DIR)/test_ipc $(BUILD_DIR)/test_mac $(BUILD_DIR)/test_vfs_mac
 	./$(BUILD_DIR)/test_subsystem
 	./$(BUILD_DIR)/test_stream
 	./$(BUILD_DIR)/test_device
@@ -94,6 +97,7 @@ test: $(BUILD_DIR)/test_subsystem $(BUILD_DIR)/test_stream $(BUILD_DIR)/test_dev
 	./$(BUILD_DIR)/test_nke
 	./$(BUILD_DIR)/test_ipc
 	./$(BUILD_DIR)/test_mac
+	./$(BUILD_DIR)/test_vfs_mac
 
 $(BUILD_DIR)/x86_64/%.o: %.c
 	@mkdir -p $(dir $@)
@@ -167,6 +171,7 @@ source-audit:
 	@test -f include/xul/mac.h
 	@test -f bsd/secure/mac.c
 	@test -f tests/test_mac.c
+	@test -f tests/test_vfs_mac.c
 	@test -f core/ipc.c
 	@test -f tests/test_ipc.c
 	@test -f include/xul/linux_net.h
