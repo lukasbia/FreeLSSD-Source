@@ -19,7 +19,7 @@ The MAC subsystem is an XUL-owned security boundary for BSD-facing kernel servic
 
 ## Current enforcement points
 
-`xul_vfs_open_as()` asks the filesystem to resolve the vnode, reads its kernel-owned `security_label`, checks the requested open rights, and records the subject/object labels on the open file. VFS reads and writes recheck the stored labels. POSIX descriptor opens use the process security subject, descriptor installation rejects a subject mismatch, and descriptor reads/writes recheck the process's current subject so a credential drop cannot retain the old subject's permissions.
+`xul_vfs_open_as()` asks the filesystem to resolve the vnode, reads its kernel-owned `security_label`, checks the requested open rights, and records the subject identity on the open file. The vnode retains its object label, which is rechecked on every operation. VFS reads and writes recheck the stored labels. POSIX descriptor opens use the process security subject, descriptor installation rejects a subject mismatch, and descriptor reads/writes recheck the process's current subject so a credential drop cannot retain the old subject's permissions.
 
 `xul_vfs_open()` is a trusted kernel-internal API. User-facing code must use `xul_posix_fd_open()` or `xul_vfs_open_as()`.
 
