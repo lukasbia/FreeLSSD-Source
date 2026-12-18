@@ -38,8 +38,8 @@ $(BUILD_DIR)/test_stream: io/stream.c tests/test_stream.c io/stream.h include/xu
 $(BUILD_DIR)/test_memory: core/memory.c tests/test_memory.c include/xul/memory.h include/xul/boot.h include/xul/status.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) core/memory.c tests/test_memory.c -o $@
 
-$(BUILD_DIR)/test_kernel: core/subsystem.c core/kernel.c core/memory.c core/ipc.c tests/test_kernel.c include/xul/kernel.h include/xul/subsystem.h include/xul/platform.h include/xul/pci.h include/xul/memory.h | $(BUILD_DIR)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING core/subsystem.c core/kernel.c core/memory.c core/ipc.c tests/test_kernel.c -o $@
+$(BUILD_DIR)/test_kernel: core/subsystem.c core/kernel.c core/memory.c core/ipc.c bsd/secure/mac.c bsd/secure/mac_rules.c tests/test_kernel.c include/xul/kernel.h include/xul/subsystem.h include/xul/platform.h include/xul/pci.h include/xul/memory.h include/xul/mac.h | $(BUILD_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING core/subsystem.c core/kernel.c core/memory.c core/ipc.c bsd/secure/mac.c bsd/secure/mac_rules.c tests/test_kernel.c -o $@
 
 $(BUILD_DIR)/test_pci: core/device.c core/pci.c compat/linux/pci.c tests/test_pci.c include/xul/pci.h include/xul/linux_pci.h include/xul/device.h include/xul/status.h | $(BUILD_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DXUL_TESTING core/device.c core/pci.c compat/linux/pci.c tests/test_pci.c -o $@
