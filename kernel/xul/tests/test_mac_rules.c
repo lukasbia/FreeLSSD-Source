@@ -1,0 +1,24 @@
+#include <assert.h>
+#include "xul/mac.h"
+
+int main(void)
+{
+    const xul_mac_rule_t read_rule = {100, 200, XUL_MAC_READ, XUL_MAC_ALLOW};
+    const xul_mac_rule_t deny_rule = {XUL_MAC_ID_ANY, 200, XUL_MAC_WRITE, XUL_MAC_DENY};
+    xul_mac_request_t request = {100, 200, XUL_MAC_READ, 0, 0};
+    assert(xul_mac_rules_initialize() == XUL_OK);
+    assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
+    assert(xul_mac_rule_add(&read_rule) == XUL_OK);
+    assert(xul_mac_rule_add(&read_rule) == XUL_E_DUPLICATE);
+    assert(xul_mac_authorize(&request) == XUL_OK);
+    request.requested = XUL_MAC_READ | XUL_MAC_WRITE;
+    assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
+    assert(xul_mac_rule_add(&deny_rule) == XUL_OK);
+    request.requested = XUL_MAC_WRITE;
+    assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
+    assert(xul_mac_rule_count() == 2);
+    xul_mac_rules_shutdown();
+    assert(xul_mac_policy_count() == 0);
+    assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
+    return 0;
+}
