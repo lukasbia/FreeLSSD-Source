@@ -10,6 +10,8 @@
 #include "xul/status.h"
 
 #define XUL_MAC_MAX_POLICIES 32u
+#define XUL_MAC_MAX_RULES 128u
+#define XUL_MAC_ID_ANY (UINT64_MAX - 1u)
 #define XUL_MAC_SUBJECT_KERNEL UINT64_MAX
 #define XUL_MAC_SUBJECT_ROOT 0u
 
@@ -49,10 +51,22 @@ typedef struct {
     void *context;
 } xul_mac_policy_t;
 
+typedef struct {
+    xul_mac_id_t subject;
+    xul_mac_id_t object;
+    xul_mac_rights_t rights;
+    xul_mac_decision_t decision;
+} xul_mac_rule_t;
+
 xul_status_t xul_mac_register(const xul_mac_policy_t *policy);
 xul_status_t xul_mac_unregister(const xul_mac_policy_t *policy);
 xul_status_t xul_mac_authorize(const xul_mac_request_t *request);
 size_t xul_mac_policy_count(void);
+xul_status_t xul_mac_rules_initialize(void);
+void xul_mac_rules_shutdown(void);
+xul_status_t xul_mac_rule_add(const xul_mac_rule_t *rule);
+xul_status_t xul_mac_rule_remove(const xul_mac_rule_t *rule);
+size_t xul_mac_rule_count(void);
 #ifdef XUL_TESTING
 void xul_mac_test_reset(void);
 #endif
