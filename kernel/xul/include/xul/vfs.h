@@ -15,6 +15,7 @@
 #define XUL_VFS_MAX_FILES 64u
 #define XUL_VFS_OPEN_READ (1u << 0)
 #define XUL_VFS_OPEN_WRITE (1u << 1)
+#define XUL_VFS_OPEN_EXECUTE (1u << 2)
 
 typedef struct xul_mount xul_mount_t;
 typedef struct xul_filesystem xul_filesystem_t;
