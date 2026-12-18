@@ -12,7 +12,8 @@ int main(void)
     const xul_mac_rule_t invalid_object = {100, XUL_MAC_ID_UNLABELED, XUL_MAC_READ, XUL_MAC_ALLOW};
     const xul_mac_policy_t permissive = {"permissive-test", allow_all, 0};
     xul_mac_request_t request = {100, 200, XUL_MAC_READ, 0, 0};
-    assert(xul_mac_rules_initialize() == XUL_OK);\n    assert(xul_mac_rules_initialize() == XUL_E_STATE);
+    assert(xul_mac_rules_initialize() == XUL_OK);
+    assert(xul_mac_rules_initialize() == XUL_E_STATE);
     assert(xul_mac_register(&permissive) == XUL_OK);
     assert(xul_mac_rule_add(&invalid_subject) == XUL_E_INVALID);
     assert(xul_mac_rule_add(&invalid_object) == XUL_E_INVALID);
@@ -35,6 +36,11 @@ int main(void)
     assert(xul_mac_unregister(&permissive) == XUL_OK);
     xul_mac_rules_shutdown();
     assert(xul_mac_policy_count() == 0);
+    assert(xul_mac_rule_add(&read_rule) == XUL_E_STATE);
+    assert(xul_mac_rule_remove(&read_rule) == XUL_E_STATE);
+    assert(xul_mac_rules_initialize() == XUL_OK);
+    assert(xul_mac_rule_count() == 0);
+    xul_mac_rules_shutdown();
     assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
     return 0;
 }
