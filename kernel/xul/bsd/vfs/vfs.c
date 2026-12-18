@@ -10,7 +10,7 @@ static xul_status_t mac_check(const xul_file_t *file, xul_mac_rights_t rights)
 {
     xul_mac_request_t request;
     request.subject = file->mac_subject;
-    request.object = file->mac_object;
+    request.object = file->vnode.security_label;
     request.requested = rights;
     request.object_type = 0;
     request.flags = 0;
@@ -130,7 +130,6 @@ xul_status_t xul_vfs_open_as(xul_mount_t *mount, const char *path,
     file->offset = 0;
     file->flags = flags;
     file->mac_subject = subject_id;
-    file->mac_object = 0;
     file->vnode.operations = 0;
     file->vnode.size = 0;
     file->vnode.mode = 0;
@@ -167,7 +166,6 @@ xul_status_t xul_vfs_open_as(xul_mount_t *mount, const char *path,
             return status;
         }
     }
-    file->mac_object = file->vnode.security_label;
     file->active = 1;
     ++mount->open_files;
     ++file_count;
