@@ -12,14 +12,14 @@ The MAC subsystem is an XUL-owned security boundary for BSD-facing kernel servic
 - The kernel registers the built-in label-rule policy during the core boot phase.
 - A non-kernel request is denied unless matching rules explicitly grant every requested right.
 - Any matching deny rule overrides all grants.
-- Subject and object identifiers are kernel-owned labels. Never accept either identifier directly from userspace.
+- Subject identifiers come from kernel process credentials. Object identifiers are resolved from the filesystem vnode security label. Never accept either identifier directly from userspace.
 - `XUL_MAC_ID_ANY` is a rule wildcard, not a subject identity.
 - The reserved kernel subject is only for trusted kernel-internal operations.
 - Policy callbacks run under the MAC registry spinlock. They must be nonblocking and must not re-enter the registry.
 
 ## Current enforcement points
 
-`xul_vfs_open_as()` checks the requested open rights and records the subject/object labels on the open file. VFS reads and writes recheck the stored labels. POSIX descriptor opens use the process security subject, descriptor installation rejects a subject mismatch, and descriptor reads/writes recheck the process's current subject so a credential drop cannot retain the old subject's permissions.
+`xul_vfs_open_as()` asks the filesystem to resolve the vnode, reads its kernel-owned `security_label`, checks the requested open rights, and records the subject/object labels on the open file. VFS reads and writes recheck the stored labels. POSIX descriptor opens use the process security subject, descriptor installation rejects a subject mismatch, and descriptor reads/writes recheck the process's current subject so a credential drop cannot retain the old subject's permissions.
 
 `xul_vfs_open()` is a trusted kernel-internal API. User-facing code must use `xul_posix_fd_open()` or `xul_vfs_open_as()`.
 
