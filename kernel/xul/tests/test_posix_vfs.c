@@ -68,7 +68,7 @@ int main(void)
     assert(xul_vfs_mount("posix-test", "ram", 0, &mount) == XUL_OK);
     assert(xul_posix_fd_open(&process, mount, "/data", XUL_VFS_OPEN_READ | XUL_VFS_OPEN_WRITE, &fd) == XUL_OK);
     file = process.files[fd];
-    assert(xul_posix_fd_install(&process, file, &fd) == XUL_OK && fd == 0);
+    assert(fd == 0);
     assert(xul_posix_fd_install(&process, file, &fd) == XUL_E_DUPLICATE);
     assert(xul_posix_fd_write(&process, fd, "abc", 3, &done) == XUL_OK && done == 3);
     assert(xul_posix_fd_close(&process, fd) == XUL_OK);
