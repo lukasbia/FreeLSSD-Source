@@ -38,6 +38,8 @@ typedef struct {
     uint32_t flags;
 } xul_mac_request_t;
 
+/* Policy checks execute under the MAC registry spinlock: they must be
+ * nonblocking and must not register or unregister policies recursively. */
 typedef xul_mac_decision_t (*xul_mac_check_fn)(const xul_mac_request_t *,
                                                 void *);
 
