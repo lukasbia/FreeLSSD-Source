@@ -6,6 +6,17 @@
 
 #include "xul/vfs.h"
 
+static xul_status_t mac_check(const xul_file_t *file, xul_mac_rights_t rights)
+{
+    xul_mac_request_t request;
+    request.subject = file->mac_subject;
+    request.object = file->mac_object;
+    request.requested = rights;
+    request.object_type = 0;
+    request.flags = 0;
+    return xul_mac_authorize(&request);
+}
+
 static const xul_filesystem_t *filesystems[XUL_VFS_MAX_FILESYSTEMS];
 static xul_mount_t mounts[XUL_VFS_MAX_MOUNTS];
 static xul_file_t files[XUL_VFS_MAX_FILES];
@@ -99,8 +110,9 @@ xul_status_t xul_vfs_unmount(xul_mount_t *mount)
     return XUL_OK;
 }
 
-xul_status_t xul_vfs_open(xul_mount_t *mount, const char *path,
-                             uint32_t flags, xul_file_t **result)
+xul_status_t xul_vfs_open_as(xul_mount_t *mount, const char *path,
+                                uint32_t flags, xul_mac_id_t subject_id,
+                                xul_mac_id_t object_id, xul_file_t **result)
 {
     xul_file_t *file = 0;
     size_t i;
@@ -111,12 +123,25 @@ xul_status_t xul_vfs_open(xul_mount_t *mount, const char *path,
         (flags & ~(XUL_VFS_OPEN_READ | XUL_VFS_OPEN_WRITE)) != 0)
         return XUL_E_INVALID;
     *result = 0;
+    {
+        xul_mac_request_t request;
+        request.subject = subject_id;
+        request.object = object_id;
+        request.requested = ((flags & XUL_VFS_OPEN_READ) ? XUL_MAC_READ : 0) |
+                            ((flags & XUL_VFS_OPEN_WRITE) ? XUL_MAC_WRITE : 0);
+        request.object_type = 0;
+        request.flags = 0;
+        status = xul_mac_authorize(&request);
+        if (status != XUL_OK) return status;
+    }
     for (i = 0; i < XUL_VFS_MAX_FILES; ++i)
         if (!files[i].active) { file = &files[i]; break; }
     if (file == 0) return XUL_E_CAPACITY;
     file->mount = mount;
     file->offset = 0;
     file->flags = flags;
+    file->mac_subject = subject_id;
+    file->mac_object = object_id;
     file->vnode.operations = 0;
     file->vnode.size = 0;
     file->vnode.mode = 0;
@@ -142,6 +167,12 @@ xul_status_t xul_vfs_open(xul_mount_t *mount, const char *path,
     return XUL_OK;
 }
 
+xul_status_t xul_vfs_open(xul_mount_t *mount, const char *path,
+                             uint32_t flags, xul_file_t **result)
+{
+    return xul_vfs_open_as(mount, path, flags, XUL_MAC_SUBJECT_KERNEL, 0, result);
+}
+
 xul_status_t xul_vfs_read(xul_file_t *file, void *buffer, size_t length,
                              size_t *transferred)
 {
@@ -151,6 +182,8 @@ xul_status_t xul_vfs_read(xul_file_t *file, void *buffer, size_t length,
         (length != 0 && buffer == 0) || (file->flags & XUL_VFS_OPEN_READ) == 0)
         return XUL_E_INVALID;
     *transferred = 0;
+    status = mac_check(file, XUL_MAC_READ);
+    if (status != XUL_OK) return status;
     status = file->vnode.operations->read(&file->vnode, file->offset,
                                            buffer, length, &amount);
     if (status != XUL_OK) return status;
@@ -170,6 +203,8 @@ xul_status_t xul_vfs_write(xul_file_t *file, const void *buffer, size_t length,
         (length != 0 && buffer == 0) || (file->flags & XUL_VFS_OPEN_WRITE) == 0)
         return XUL_E_INVALID;
     *transferred = 0;
+    status = mac_check(file, XUL_MAC_WRITE);
+    if (status != XUL_OK) return status;
     status = file->vnode.operations->write(&file->vnode, file->offset,
                                             buffer, length, &amount);
     if (status != XUL_OK) return status;
