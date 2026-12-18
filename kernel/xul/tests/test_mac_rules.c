@@ -8,10 +8,14 @@ int main(void)
 {
     const xul_mac_rule_t read_rule = {100, 200, XUL_MAC_READ, XUL_MAC_ALLOW};
     const xul_mac_rule_t deny_rule = {XUL_MAC_ID_ANY, 200, XUL_MAC_WRITE, XUL_MAC_DENY};
+    const xul_mac_rule_t invalid_subject = {XUL_MAC_SUBJECT_KERNEL, 200, XUL_MAC_READ, XUL_MAC_ALLOW};
+    const xul_mac_rule_t invalid_object = {100, XUL_MAC_ID_UNLABELED, XUL_MAC_READ, XUL_MAC_ALLOW};
     const xul_mac_policy_t permissive = {"permissive-test", allow_all, 0};
     xul_mac_request_t request = {100, 200, XUL_MAC_READ, 0, 0};
     assert(xul_mac_rules_initialize() == XUL_OK);\n    assert(xul_mac_rules_initialize() == XUL_E_STATE);
     assert(xul_mac_register(&permissive) == XUL_OK);
+    assert(xul_mac_rule_add(&invalid_subject) == XUL_E_INVALID);
+    assert(xul_mac_rule_add(&invalid_object) == XUL_E_INVALID);
     request.object = XUL_MAC_ID_UNLABELED;
     assert(xul_mac_authorize(&request) == XUL_E_ACCESS);
     request.object = 200;
