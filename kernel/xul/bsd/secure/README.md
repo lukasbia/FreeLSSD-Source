@@ -10,8 +10,8 @@ The MAC subsystem is an XUL-owned security boundary for BSD-facing kernel servic
 ## Enforcement model
 
 - The kernel registers the built-in label-rule policy during the core boot phase.
-- A non-kernel request is denied unless matching rules explicitly grant every requested right.
-- Any matching deny rule overrides all grants.
+- The built-in label policy denies every non-kernel request unless matching rules explicitly grant every requested right.
+- Any matching deny rule overrides all grants; additional policies can further restrict access.
 - Subject identifiers come from kernel process credentials. Object identifiers are resolved from the filesystem vnode security label. Never accept either identifier directly from userspace.
 - `XUL_MAC_ID_ANY` is a rule wildcard, not a subject identity.
 - The reserved kernel subject is only for trusted kernel-internal operations.
