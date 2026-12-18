@@ -112,7 +112,7 @@ xul_status_t xul_vfs_unmount(xul_mount_t *mount)
 
 xul_status_t xul_vfs_open_as(xul_mount_t *mount, const char *path,
                                 uint32_t flags, xul_mac_id_t subject_id,
-                                xul_mac_id_t object_id, xul_file_t **result)
+                                xul_file_t **result)
 {
     xul_file_t *file = 0;
     size_t i;
@@ -123,17 +123,6 @@ xul_status_t xul_vfs_open_as(xul_mount_t *mount, const char *path,
         (flags & ~(XUL_VFS_OPEN_READ | XUL_VFS_OPEN_WRITE)) != 0)
         return XUL_E_INVALID;
     *result = 0;
-    {
-        xul_mac_request_t request;
-        request.subject = subject_id;
-        request.object = object_id;
-        request.requested = ((flags & XUL_VFS_OPEN_READ) ? XUL_MAC_READ : 0) |
-                            ((flags & XUL_VFS_OPEN_WRITE) ? XUL_MAC_WRITE : 0);
-        request.object_type = 0;
-        request.flags = 0;
-        status = xul_mac_authorize(&request);
-        if (status != XUL_OK) return status;
-    }
     for (i = 0; i < XUL_VFS_MAX_FILES; ++i)
         if (!files[i].active) { file = &files[i]; break; }
     if (file == 0) return XUL_E_CAPACITY;
@@ -141,10 +130,11 @@ xul_status_t xul_vfs_open_as(xul_mount_t *mount, const char *path,
     file->offset = 0;
     file->flags = flags;
     file->mac_subject = subject_id;
-    file->mac_object = object_id;
+    file->mac_object = 0;
     file->vnode.operations = 0;
     file->vnode.size = 0;
     file->vnode.mode = 0;
+    file->vnode.security_label = 0;
     file->vnode.private_data = 0;
     status = mount->filesystem->open(mount, path, flags, &file->vnode);
     if (status != XUL_OK) {
@@ -160,6 +150,24 @@ xul_status_t xul_vfs_open_as(xul_mount_t *mount, const char *path,
         file->mount = 0;
         return XUL_E_INVALID;
     }
+    {
+        xul_mac_request_t request;
+        request.subject = subject_id;
+        request.object = file->vnode.security_label;
+        request.requested = ((flags & XUL_VFS_OPEN_READ) ? XUL_MAC_READ : 0) |
+                            ((flags & XUL_VFS_OPEN_WRITE) ? XUL_MAC_WRITE : 0);
+        request.object_type = 0;
+        request.flags = 0;
+        status = xul_mac_authorize(&request);
+        if (status != XUL_OK) {
+            (void)file->vnode.operations->close(&file->vnode);
+            file->mount = 0;
+            file->vnode.operations = 0;
+            file->vnode.private_data = 0;
+            return status;
+        }
+    }
+    file->mac_object = file->vnode.security_label;
     file->active = 1;
     ++mount->open_files;
     ++file_count;
@@ -170,7 +178,7 @@ xul_status_t xul_vfs_open_as(xul_mount_t *mount, const char *path,
 xul_status_t xul_vfs_open(xul_mount_t *mount, const char *path,
                              uint32_t flags, xul_file_t **result)
 {
-    return xul_vfs_open_as(mount, path, flags, XUL_MAC_SUBJECT_KERNEL, 0, result);
+    return xul_vfs_open_as(mount, path, flags, XUL_MAC_SUBJECT_KERNEL, result);
 }
 
 xul_status_t xul_vfs_read(xul_file_t *file, void *buffer, size_t length,
