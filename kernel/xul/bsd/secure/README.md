@@ -15,8 +15,8 @@ The MAC subsystem is an XUL-owned security boundary for BSD-facing kernel servic
 - Any matching deny rule overrides all grants; additional policies can further restrict access.
 - Subject identifiers come from kernel process credentials. Object identifiers are resolved from the filesystem vnode security label. Never accept either identifier directly from userspace.
 - `XUL_MAC_ID_ANY` is a rule wildcard, not a subject identity. `XUL_MAC_ID_UNLABELED` marks unresolved vnode labels and can never be granted.
-- The reserved kernel subject is only for trusted kernel-internal operations.
-- Policy callbacks run under the MAC registry spinlock. They must be nonblocking and must not re-enter the registry.
+- The reserved kernel subject is only for trusted kernel-internal operations; POSIX process initialization rejects it and the wildcard/unlabeled sentinels as credentials. The dispatcher rejects those invalid subject IDs even when a permissive policy is registered.
+- Policy callbacks run under the MAC registry spinlock. They must be nonblocking and must not re-enter the registry. Rule-policy initialization, shutdown and rule mutation use a separate atomic lifecycle state and lock.
 
 ## Current enforcement points
 
