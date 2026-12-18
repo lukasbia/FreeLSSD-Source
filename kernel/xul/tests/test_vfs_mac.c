@@ -7,7 +7,7 @@ static xul_status_t fs_mount(xul_mount_t *m, const char *s, void *o)
 static xul_status_t fs_unmount(xul_mount_t *m)
 { (void)m; return XUL_OK; }
 static xul_status_t fs_open(xul_mount_t *m, const char *p, uint32_t f, xul_vnode_t *v)
-{ (void)m; (void)p; (void)f; v->operations = &vnode_ops; return XUL_OK; }
+{ (void)m; (void)p; (void)f; v->operations = &vnode_ops; v->security_label = 11; return XUL_OK; }
 static xul_status_t fs_read(xul_vnode_t *v, uint64_t o, void *b, size_t n, size_t *done)
 { (void)v; (void)o; (void)b; *done = n; return XUL_OK; }
 static xul_status_t fs_write(xul_vnode_t *v, uint64_t o, const void *b, size_t n, size_t *done)
@@ -36,16 +36,16 @@ int main(void)
     xul_posix_process_init_as(&process, 7);
     assert(xul_vfs_register(&filesystem) == XUL_OK);
     assert(xul_vfs_mount("testmac", "mem0", 0, &mount) == XUL_OK);
-    assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_READ, 7, 11, &file) == XUL_E_ACCESS);
+    assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_READ, 7, &file) == XUL_E_ACCESS);
     assert(xul_mac_register(&ro) == XUL_OK);
-    assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_WRITE, 7, 11, &file) == XUL_E_ACCESS);
-    assert(xul_posix_fd_open(&process, mount, "/data", XUL_VFS_OPEN_WRITE, 11, &descriptor) == XUL_E_ACCESS);
-    assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_READ, 7, 11, &foreign_file) == XUL_OK);
+    assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_WRITE, 7, &file) == XUL_E_ACCESS);
+    assert(xul_posix_fd_open(&process, mount, "/data", XUL_VFS_OPEN_WRITE, &descriptor) == XUL_E_ACCESS);
+    assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_READ, 7, &foreign_file) == XUL_OK);
     process.security_subject = 8;
     assert(xul_posix_fd_install(&process, foreign_file, &descriptor) == XUL_E_ACCESS);
     process.security_subject = 7;
     assert(xul_vfs_close(foreign_file) == XUL_OK);
-    assert(xul_posix_fd_open(&process, mount, "/data", XUL_VFS_OPEN_READ, 11, &descriptor) == XUL_OK);
+    assert(xul_posix_fd_open(&process, mount, "/data", XUL_VFS_OPEN_READ, &descriptor) == XUL_OK);
     assert(descriptor == 0);
     file = process.files[descriptor];
     process.security_subject = 8;
