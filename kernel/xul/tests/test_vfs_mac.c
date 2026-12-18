@@ -40,6 +40,10 @@ int main(void)
     assert(xul_mac_register(&ro) == XUL_OK);
     assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_WRITE, 7, &file) == XUL_E_ACCESS);
     assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_EXECUTE, 7, &file) == XUL_E_ACCESS);
+    xul_posix_process_init_as(&process, XUL_MAC_SUBJECT_KERNEL);
+    assert(process.security_subject == XUL_MAC_ID_UNLABELED);
+    assert(xul_posix_fd_open(&process, mount, "/data", XUL_VFS_OPEN_READ, &descriptor) == XUL_E_ACCESS);
+    xul_posix_process_init_as(&process, 7);
     assert(xul_posix_fd_open(&process, mount, "/data", XUL_VFS_OPEN_WRITE, &descriptor) == XUL_E_ACCESS);
     assert(xul_vfs_open_as(mount, "/data", XUL_VFS_OPEN_READ, 7, &foreign_file) == XUL_OK);
     process.security_subject = 8;
