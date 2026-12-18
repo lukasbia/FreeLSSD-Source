@@ -42,6 +42,7 @@ xul_status_t xul_posix_fd_install(xul_posix_process_t *process,
     size_t i;
     if (process == 0 || file == 0 || !file->active || descriptor == 0)
         return XUL_E_INVALID;
+    if (file->mac_subject != process->security_subject) return XUL_E_ACCESS;
     for (i = 0; i < XUL_POSIX_FD_MAX; ++i)
         if (process->files[i] == file) return XUL_E_DUPLICATE;
     for (i = 0; i < XUL_POSIX_FD_MAX; ++i) {
