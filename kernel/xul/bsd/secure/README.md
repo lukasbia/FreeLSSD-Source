@@ -1,0 +1,46 @@
+<!--
+This file has been modified by L,Studio.
+Copyright (c) 2026 L,Studio. All rights reserved.
+-->
+
+# XUL Mandatory Access Control
+
+The MAC subsystem is an XUL-owned security boundary for BSD-facing kernel services.
+
+## Enforcement model
+
+- The kernel registers the built-in label-rule policy during the core boot phase.
+- A non-kernel request is denied unless matching rules explicitly grant every requested right.
+- Any matching deny rule overrides all grants.
+- Subject and object identifiers are kernel-owned labels. Never accept either identifier directly from userspace.
+- `XUL_MAC_ID_ANY` is a rule wildcard, not a subject identity.
+- The reserved kernel subject is only for trusted kernel-internal operations.
+- Policy callbacks run under the MAC registry spinlock. They must be nonblocking and must not re-enter the registry.
+
+## Current enforcement points
+
+`xul_vfs_open_as()` checks the requested open rights and records the subject/object labels on the open file. VFS reads and writes recheck the stored labels. POSIX descriptor opens use the process security subject, descriptor installation rejects a subject mismatch, and descriptor reads/writes recheck the process's current subject so a credential drop cannot retain the old subject's permissions.
+
+`xul_vfs_open()` is a trusted kernel-internal API. User-facing code must use `xul_posix_fd_open()` or `xul_vfs_open_as()`.
+
+## Kernel policy API
+
+Kernel code initializes the rule policy with `xul_mac_rules_initialize()`; the kernel core subsystem does this automatically. It installs rules with `xul_mac_rule_add()` and removes them with `xul_mac_rule_remove()`. Rules can match exact subject/object IDs or use `XUL_MAC_ID_ANY`. Rights include read, write, execute, create, delete and administration.
+
+Example kernel rule:
+
+```c
+const xul_mac_rule_t rule = {
+    .subject = service_subject,
+    .object = configuration_object,
+    .rights = XUL_MAC_READ,
+    .decision = XUL_MAC_ALLOW
+};
+xul_mac_rule_add(&rule);
+```
+
+Rule administration must remain kernel-only until a separately authenticated and audited security-management interface exists.
+
+## Remaining work
+
+The current implementation is an initial MAC foundation, not a complete security certification. Persistent object labels, signed policy loading, boot-time policy provisioning, process credential lifecycle integration, syscall-wide mediation, device and network hooks, audit records, and policy-management authorization still require implementation and testing. Until boot policy grants are provisioned, non-kernel file access is intentionally denied.
