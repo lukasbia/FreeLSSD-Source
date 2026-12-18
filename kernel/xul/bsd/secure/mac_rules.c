@@ -10,7 +10,8 @@
 
 static xul_mac_rule_t rules[XUL_MAC_MAX_RULES];
 static size_t rule_count;
-static unsigned int initialized;
+/* 0=stopped, 1=initializing, 2=running, 3=stopping. */
+static atomic_uint lifecycle = ATOMIC_VAR_INIT(0);
 static atomic_flag rules_lock = ATOMIC_FLAG_INIT;
 
 static void lock_rules(void)
@@ -54,30 +55,43 @@ static const xul_mac_policy_t label_policy = {
 
 xul_status_t xul_mac_rules_initialize(void)
 {
+    unsigned int expected = 0;
     xul_status_t status;
-    if (initialized) return XUL_E_STATE;
+    if (!atomic_compare_exchange_strong_explicit(&lifecycle, &expected, 1,
+            memory_order_acq_rel, memory_order_acquire))
+        return XUL_E_STATE;
     status = xul_mac_register(&label_policy);
-    if (status == XUL_OK) initialized = 1;
+    atomic_store_explicit(&lifecycle, status == XUL_OK ? 2u : 0u,
+                          memory_order_release);
     return status;
 }
+
 void xul_mac_rules_shutdown(void)
 {
-    if (!initialized) return;
+    unsigned int expected = 2;
+    if (!atomic_compare_exchange_strong_explicit(&lifecycle, &expected, 3,
+            memory_order_acq_rel, memory_order_acquire))
+        return;
+    /* Unregister waits for any in-flight policy callback before rules clear. */
     (void)xul_mac_unregister(&label_policy);
     lock_rules();
     while (rule_count != 0) rules[--rule_count] = (xul_mac_rule_t){0};
+    atomic_store_explicit(&lifecycle, 0, memory_order_release);
     unlock_rules();
-    initialized = 0;
 }
+
 xul_status_t xul_mac_rule_add(const xul_mac_rule_t *rule)
 {
     size_t i;
-    if (!initialized) return XUL_E_STATE;
     if (rule == 0 || rule->rights == 0 ||
         (rule->rights & ~XUL_MAC_ALL_RIGHTS) != 0 ||
         (rule->decision != XUL_MAC_ALLOW && rule->decision != XUL_MAC_DENY))
         return XUL_E_INVALID;
     lock_rules();
+    if (atomic_load_explicit(&lifecycle, memory_order_acquire) != 2) {
+        unlock_rules();
+        return XUL_E_STATE;
+    }
     for (i = 0; i < rule_count; ++i) {
         if (rules[i].subject == rule->subject &&
             rules[i].object == rule->object &&
@@ -95,12 +109,16 @@ xul_status_t xul_mac_rule_add(const xul_mac_rule_t *rule)
     unlock_rules();
     return XUL_OK;
 }
+
 xul_status_t xul_mac_rule_remove(const xul_mac_rule_t *rule)
 {
     size_t i;
-    if (!initialized) return XUL_E_STATE;
     if (rule == 0) return XUL_E_INVALID;
     lock_rules();
+    if (atomic_load_explicit(&lifecycle, memory_order_acquire) != 2) {
+        unlock_rules();
+        return XUL_E_STATE;
+    }
     for (i = 0; i < rule_count; ++i) {
         if (rules[i].subject != rule->subject ||
             rules[i].object != rule->object ||
@@ -115,6 +133,7 @@ xul_status_t xul_mac_rule_remove(const xul_mac_rule_t *rule)
     unlock_rules();
     return XUL_E_NOT_FOUND;
 }
+
 size_t xul_mac_rule_count(void)
 {
     size_t count;
