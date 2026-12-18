@@ -16,7 +16,7 @@ static xul_status_t fs_close(xul_vnode_t *v) { (void)v; return XUL_OK; }
 static const xul_vnode_ops_t vnode_ops = {fs_read, fs_write, fs_close};
 static const xul_filesystem_t filesystem = {"testmac", fs_mount, fs_unmount, fs_open};
 static xul_mac_decision_t read_only(const xul_mac_request_t *r, void *ctx)
-{ (void)ctx; return (r->subject == 7 && (r->requested & XUL_MAC_READ)) ? XUL_MAC_ALLOW : XUL_MAC_DENY; }
+{ (void)ctx; return (r->subject == 7 && r->object == 11 && (r->requested & XUL_MAC_READ)) ? XUL_MAC_ALLOW : XUL_MAC_DENY; }
 static xul_mac_decision_t deny_all(const xul_mac_request_t *r, void *ctx)
 { (void)r; (void)ctx; return XUL_MAC_DENY; }
 
@@ -51,6 +51,9 @@ int main(void)
     process.security_subject = 8;
     assert(xul_posix_fd_read(&process, descriptor, buffer, sizeof(buffer), &done) == XUL_E_ACCESS);
     process.security_subject = 7;
+    file->vnode.security_label = 12;
+    assert(xul_vfs_read(file, buffer, sizeof(buffer), &done) == XUL_E_ACCESS);
+    file->vnode.security_label = 11;
     assert(xul_mac_register(&deny) == XUL_OK);
     assert(xul_vfs_read(file, buffer, sizeof(buffer), &done) == XUL_E_ACCESS);
     assert(xul_posix_fd_close(&process, descriptor) == XUL_OK);
