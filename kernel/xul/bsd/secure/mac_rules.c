@@ -85,7 +85,11 @@ xul_status_t xul_mac_rule_add(const xul_mac_rule_t *rule)
     size_t i;
     if (rule == 0 || rule->rights == 0 ||
         (rule->rights & ~XUL_MAC_ALL_RIGHTS) != 0 ||
-        (rule->decision != XUL_MAC_ALLOW && rule->decision != XUL_MAC_DENY))
+        (rule->decision != XUL_MAC_ALLOW && rule->decision != XUL_MAC_DENY) ||
+        rule->subject == XUL_MAC_SUBJECT_KERNEL ||
+        rule->subject == XUL_MAC_ID_UNLABELED ||
+        rule->object == XUL_MAC_SUBJECT_KERNEL ||
+        rule->object == XUL_MAC_ID_UNLABELED)
         return XUL_E_INVALID;
     lock_rules();
     if (atomic_load_explicit(&lifecycle, memory_order_acquire) != 2) {
